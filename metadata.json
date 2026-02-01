@@ -1,0 +1,8 @@
+{
+  "name": "Vellas Furnitures",
+  "description": "Premium upholstery and furniture services based in Zimbabwe. Request custom jobs, browse our catalog, and connect with our experts.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
