@@ -76,6 +76,58 @@ const LoadingScreen: React.FC<{ onComplete: () => void }> = ({ onComplete }) => 
   );
 };
 
+const QuoteGuide: React.FC<{ onDismiss: () => void }> = ({ onDismiss }) => (
+  <div className="fixed inset-0 z-[80] bg-brand-dark/95 backdrop-blur-xl flex items-center justify-center p-6 animate-in fade-in duration-300">
+    <div className="bg-brand-green border border-brand-gold/30 rounded-[3rem] w-full max-w-sm p-8 space-y-8 shadow-[0_0_80px_rgba(197,160,89,0.15)] relative overflow-hidden">
+      <div className="absolute -top-12 -right-12 w-32 h-32 bg-brand-gold/5 rounded-full blur-2xl"></div>
+      
+      <div className="text-center space-y-2">
+        <h3 className="text-xl font-black text-brand-gold uppercase tracking-[0.2em]">Quality Quote Guide</h3>
+        <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">For the best estimate, please follow these steps</p>
+      </div>
+
+      <div className="space-y-6">
+        <div className="flex items-start gap-5">
+          <div className="w-10 h-10 rounded-2xl bg-brand-gold/10 flex items-center justify-center text-brand-gold shrink-0 border border-brand-gold/20">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          </div>
+          <div className="space-y-1">
+            <h4 className="text-[11px] font-black text-white uppercase tracking-wider">Natural Lighting</h4>
+            <p className="text-[10px] text-slate-400 font-medium leading-relaxed">Take photos during the day. Clear lighting helps us see fabric textures and wood grain perfectly.</p>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-5">
+          <div className="w-10 h-10 rounded-2xl bg-brand-gold/10 flex items-center justify-center text-brand-gold shrink-0 border border-brand-gold/20">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" /></svg>
+          </div>
+          <div className="space-y-1">
+            <h4 className="text-[11px] font-black text-white uppercase tracking-wider">Multiple Angles</h4>
+            <p className="text-[10px] text-slate-400 font-medium leading-relaxed">Capture the front, sides, and back of your furniture. We need to see the full structure of the piece.</p>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-5">
+          <div className="w-10 h-10 rounded-2xl bg-brand-gold/10 flex items-center justify-center text-brand-gold shrink-0 border border-brand-gold/20">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+          </div>
+          <div className="space-y-1">
+            <h4 className="text-[11px] font-black text-white uppercase tracking-wider">Detail the Damage</h4>
+            <p className="text-[10px] text-slate-400 font-medium leading-relaxed">Get close-up shots of any worn fabric, broken springs, or damaged frames for accuracy.</p>
+          </div>
+        </div>
+      </div>
+
+      <button 
+        onClick={onDismiss}
+        className="w-full py-5 bg-brand-gold text-brand-green rounded-[1.5rem] font-black uppercase tracking-[0.2em] text-xs shadow-xl active:scale-95 transition-transform"
+      >
+        Start My Quote
+      </button>
+    </div>
+  </div>
+);
+
 const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>(Tab.HOME);
@@ -86,6 +138,7 @@ const App: React.FC = () => {
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
   const [tapCount, setTapCount] = useState(0);
   const [lockUntil, setLockUntil] = useState<number | null>(null);
+  const [showQuoteGuide, setShowQuoteGuide] = useState(false);
   
   const [formPhotos, setFormPhotos] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -104,6 +157,13 @@ const App: React.FC = () => {
   useEffect(() => {
     document.documentElement.classList.add('dark');
   }, []);
+
+  // Trigger guide when entering request tab
+  useEffect(() => {
+    if (activeTab === Tab.REQUEST) {
+      setShowQuoteGuide(true);
+    }
+  }, [activeTab]);
 
   const handleLogoTouchEnd = () => {
     setTapCount(prev => {
@@ -255,7 +315,7 @@ const App: React.FC = () => {
     setTimeout(() => setIsProductsShaking(false), 400);
   };
 
-  const handleEnterpriseSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleEnterpriseSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const data = {
@@ -267,6 +327,26 @@ const App: React.FC = () => {
       quantity: formData.get('quantity') as string,
       description: formData.get('description') as string,
     };
+
+    // Save to Boss Admin Inbox as a unique entry
+    const enterpriseReq: FurnitureRequest = {
+      id: `ent-${Math.random().toString(36).substr(2, 9)}`,
+      timestamp: Date.now(),
+      name: data.contactPerson, // Person to contact
+      whatsapp: data.phone,
+      callNumber: data.phone,
+      furnitureType: data.type,
+      description: data.description,
+      photoUrls: [],
+      status: RequestStatus.NEW,
+      isEnterprise: true,
+      companyName: data.entity,
+      contactPerson: data.contactPerson,
+      quantity: data.quantity,
+      emailStatus: 'PENDING'
+    };
+
+    StorageService.saveRequest(enterpriseReq);
 
     const body = `Enterprise Order Request Details:
 ------------------------------------------
@@ -281,8 +361,9 @@ Description: ${data.description}
 Sent from Vellas Furnitures App`;
 
     const mailto = `mailto:phaltaktechnologies@gmail.com?subject=Enterprise Order Request – Vellas Furnitures&body=${encodeURIComponent(body)}`;
+    
+    alert('Your enterprise request has been recorded and will appear in our system. Please complete the action in your email app to notify us instantly.');
     window.location.href = mailto;
-    alert('Your enterprise request is ready to send. Please complete the action in your email app.');
     setActiveTab(Tab.HOME);
   };
 
@@ -304,6 +385,10 @@ Sent from Vellas Furnitures App`;
             setTransformations(StorageService.getTransformations());
           }} 
         />
+      )}
+
+      {showQuoteGuide && (
+        <QuoteGuide onDismiss={() => setShowQuoteGuide(false)} />
       )}
 
       <header className="sticky top-0 z-40 px-4 py-2 flex flex-row items-center justify-between shadow-2xl bg-brand-dark/95 backdrop-blur-xl border-b border-white/5 h-16">
@@ -420,15 +505,10 @@ Sent from Vellas Furnitures App`;
                   ))}
                   {formPhotos.length < 5 && (
                     <div className="flex gap-4">
-                      <label className="w-24 h-24 aspect-square border-2 border-dashed border-brand-gold/20 rounded-3xl flex flex-col items-center justify-center cursor-pointer text-brand-gold/40 bg-white/5 active:scale-95 active:bg-white/10 transition-all duration-75 shadow-lg">
+                      <label className="w-full max-w-[120px] h-24 aspect-square border-2 border-dashed border-brand-gold/20 rounded-3xl flex flex-col items-center justify-center cursor-pointer text-brand-gold/40 bg-white/5 active:scale-95 active:bg-white/10 transition-all duration-75 shadow-lg">
                         <svg className="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                        <span className="text-[8px] font-black uppercase tracking-tighter">Gallery</span>
+                        <span className="text-[8px] font-black uppercase tracking-tighter">Add Photo</span>
                         <input type="file" className="hidden" accept="image/*" multiple onChange={handlePhotoUpload} />
-                      </label>
-                      <label className="w-24 h-24 aspect-square border-2 border-dashed border-brand-gold/20 rounded-3xl flex flex-col items-center justify-center cursor-pointer text-brand-gold/40 bg-white/5 active:scale-95 active:bg-white/10 transition-all duration-75 shadow-lg">
-                        <svg className="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                        <span className="text-[8px] font-black uppercase tracking-tighter">Camera</span>
-                        <input type="file" className="hidden" accept="image/*" capture="environment" onChange={handlePhotoUpload} />
                       </label>
                     </div>
                   )}

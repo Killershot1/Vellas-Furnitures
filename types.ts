@@ -45,6 +45,11 @@ export interface FurnitureRequest {
   photoUrls: string[];
   status: RequestStatus;
   emailStatus?: 'SENT' | 'FAILED' | 'PENDING';
+  // Enterprise specific fields
+  isEnterprise?: boolean;
+  companyName?: string;
+  contactPerson?: string;
+  quantity?: string;
 }
 
 export interface Product {
